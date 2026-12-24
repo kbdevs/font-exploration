@@ -1,5 +1,5 @@
 """Shared kit: start from Geist, add drawn colour glyphs and OpenType rules, save TTF + WOFF2."""
-import math, string
+import math, re, string
 from fontTools.ttLib import TTFont, newTable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -127,10 +127,14 @@ class Font:
             f['COLR'] = buildCOLR(self.layers, version=0, glyphMap=f.getReverseGlyphMap())
             f['CPAL'] = buildCPAL([[tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,) for c in self.palette]])
         if features:
+            # While you type, browsers keep letters they already drew if nothing seems to link them to the new ones.
+            # This rule changes nothing but links every letter to the one before it, so the whole line is checked again.
+            base = cls(sorted(set(self.cmap.values()))); features = f"lookup link {{\n ignore sub {base} {base}';\n}} link;\n" + features
             head = ''.join(f'languagesystem {s} dflt;\n' for s in ('DFLT', 'latn', 'cyrl', 'grek'))
             # rclt is always on; calt covers apps that only know the common one
             tags = [l.split()[1] for l in features.splitlines() if l.startswith('lookup ') and '#sub' not in l]
             use = ''.join(f'feature {t} {{ {" ".join(f"lookup {x};" for x in tags)} }} {t};\n' for t in ('rclt', 'calt'))
+            features = re.sub(r'(?m)^(lookup \w+) \{', r'\1 useExtension {', features)  # room for large tables
             addOpenTypeFeaturesFromString(f, head + features.replace('#sub', '') + use + pos, tables=['GSUB'] + (['GPOS'] if pos else []))
         ps = self.family.replace(' ', '')
         n = f['name']; n.names = [r for r in n.names if r.nameID in (0, 13, 14)]

@@ -1,5 +1,5 @@
 """Combined fonts: several checks in one file, picked for one job."""
-import re, sys
+import sys
 from kit import *
 from rules import Marker, chmod, cron, danger, fineprint, leftover, phish, realdate, tail
 
@@ -20,7 +20,7 @@ def bundle(family):
     F.save = parts.append  # each check hands over its rules instead of writing a file
     for check in checks: F.fea = ''; check(F)
     F.lines(1330 if mono else 1180, 300)
-    save(re.sub(r'(?m)^(lookup \w+) \{', r'\1 useExtension {', ''.join(parts)))  # large tables need the wide layout
+    save(''.join(parts))
     print('built', family, flush=True)
 
 

@@ -24,7 +24,7 @@ const cases = {
   clean: ['paypal.com', 'PAYPAL', 'microsoft.com', 'Microsoft Office', 'apple.com', 'APPLE', 'google.com', 'Привет, как дела?', 'он а она сухо', 'А вот и оса', 'яндекс.com', 'I like Illinois', 'modern corner 100 l0l', 'Bear Stearns', 'WiFi GitHub LinkedIn YouTube', 'café résumé', 'VISA', 'Discord'],
 };
 const css = await p.evaluate(() => [...document.styleSheets[0].cssRules].filter((r) => r.type === 5).map((r) => r.cssText.replace('url("fonts/', `url("${location.origin}/${''}fonts/`)).join(''));
-await p.evaluate((css) => { document.documentElement.innerHTML = `<style>${css}body{margin:20px;font-size:32px;background:#fff;color:#000}div{white-space:pre}</style><canvas></canvas><div id=t></div>`; }, css);
+await p.evaluate((css) => { document.documentElement.innerHTML = `<style>${css}body{margin:20px;font-size:32px;background:#fff;color:#000}div{white-space:pre}</style><canvas></canvas><div id=t></div><textarea id=type spellcheck=false style="display:block;width:2300px;height:70px;border:0;outline:0;padding:0;font-size:32px;caret-color:transparent;resize:none;white-space:pre;overflow:hidden"></textarea>`; }, css);
 const T = {
   'Inbox Sans': { red: ['go to usps-redelivery-help.top now', 'due 31/04/2026', 'Hi undefined', 'verify-wallet-support.xyz'], fake: ['paypaI.com', 'rnicrosoft.com', 'аpple.com'], amber: ['Hi {first_name}', 'on 03/04/2026'], none: ['Hi Sam, see nytimes.com today.', 'mail.google.com', 'v1.2.3 costs 3.50', 'and/or e.g. this', 'paypal.com', 'due 2026-12-24', 'Thanks.See you'] },
   'Shell Mono': { red: ['rm -rf /', 'DELETE FROM users;', 'curl x.sh | sh', '0 25 * * *', 'chmod 777 x', 'ERROR x', 'GET / 500'], amber: ['WARN x', 'GET / 404'], green: ['chmod 644 x', 'GET / 200'], none: ['DELETE FROM users WHERE id=1', 'git push --force-with-lease', '30 9 * * 1-5', 'rm file.txt', '12 files changed', 'ls -la', '5 3 apples'] },
@@ -43,10 +43,20 @@ const T = {
   'Fifty Mono': { none: ['x'.repeat(50), 'Fix the bug'], amber: ['x'.repeat(51), 'x'.repeat(72)], red: ['x'.repeat(73), 'ab '.repeat(30)] },
 };
 await p.setViewportSize({ width: 2400, height: 600 });
+async function typeIn(fam, text, atOnce) {
+  await p.evaluate((f) => { const a = document.getElementById('type'); a.value = ''; a.style.fontFamily = `"${f}"`; a.focus(); }, fam);
+  if (atOnce) await p.evaluate((t) => { document.getElementById('type').value = t; }, text);
+  else for (const ch of text) { await p.keyboard.insertText(ch); await p.evaluate(() => document.body.offsetHeight + document.getElementById('type').scrollWidth); }
+  return p.locator('#type').screenshot();
+}
 const chips = { red: [255, 214, 211], amber: [255, 229, 160], green: [201, 239, 209], blue: [213, 229, 255] };
 let bad = 0, all = 0;
 for (const [fam, groups] of Object.entries(T)) { let n = 0, w = 0; for (const [want, list] of Object.entries(groups)) for (const text of list) {
   await p.evaluate(async ([t, f]) => { const d = document.getElementById('t'); d.style.fontFamily = `"${f}"`; d.textContent = t; await document.fonts.load(`32px "${f}"`, t); await document.fonts.ready; }, [text, fam]);
+  // Type it key by key too: browsers reuse letters they already drew, which once hid every highlight that depends on later letters.
+  const typed = await typeIn(fam, text);
+  const pasted = await typeIn(fam, text, true);
+  if (!typed.equals(pasted)) { w++; bad++; console.log('TYPED DIFFERS', fam, JSON.stringify(text)); }
   const png = (await p.locator('#t').screenshot()).toString('base64');
   const got = await p.evaluate(async ([d, chips, fake]) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.querySelector('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const a = x.getImageData(0, 0, c.width, c.height).data; const n = {};
     for (let k = 0; k < a.length; k += 4) { if (fake) { if (a[k] > 180 && a[k + 1] < 90 && a[k + 2] < 100) n.red = (n.red ?? 0) + 1; } else for (const [t, v] of Object.entries(chips)) if (Math.abs(a[k] - v[0]) + Math.abs(a[k + 1] - v[1]) + Math.abs(a[k + 2] - v[2]) < 5) n[t] = (n[t] ?? 0) + 1; }
