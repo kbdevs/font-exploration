@@ -1,2 +1,137 @@
-# font-exploration
-Fonts that catch mistakes as you type. No JavaScript.
+# Fonts that catch mistakes
+
+These fonts read what you type and point out problems: scam links, card typos, dates that don't exist, `{first_name}` left in an email. There's no JavaScript and no server. All of it happens inside the font file.
+
+**[Try them in your browser](https://kbdevs.github.io/font-exploration/)**
+
+![Inbox Sans flagging a blank name, an impossible date and two scam links](images/InboxSans.png)
+
+## Fonts for a job
+
+Each of these combines several checks in one file.
+
+| Font | Use it for | What it catches |
+|---|---|---|
+| **Inbox Sans** | Email | Scam links, blanks you forgot to fill, bad dates |
+| **Shell Mono** | Terminal | Dangerous commands, `chmod` numbers, cron lines, log levels, HTTP errors |
+| **Contract Sans** | Agreements | Risky clauses, unfilled blanks, bad dates |
+
+![Shell Mono](images/ShellMono.png)
+
+![Contract Sans](images/ContractSans.png)
+
+## Fonts with a trained model inside
+
+**Phish Sense** judges web addresses it has never seen. **Small Print** spots one-sided contract terms, even when they're reworded.
+
+![Phish Sense](images/PhishSense.png)
+
+![Small Print](images/SmallPrint.png)
+
+I ran the finished fonts on examples they weren't trained on:
+
+| | Phish Sense | Small Print |
+|---|---|---|
+| Trained on | 175,152 domains | 5,531 contract sentences |
+| Bad ones flagged | 62.4% | 74.4% |
+| Good ones flagged by mistake | 3.5% | 4.9% |
+| Bad ones marked red | 43.7% | 51.7% |
+| Good ones marked red by mistake | 0.5% | 2.0% |
+
+Phish Sense was tested on 4,000 addresses and Small Print on 1,607 sentences. Inbox Sans uses the Phish Sense model but only shows its red warnings.
+
+## Fonts that check one thing
+
+| Font | What it does |
+|---|---|
+| **Phish Sans** | Turns the fake letters in `paypaI.com` and `rnicrosoft.com` red |
+| **Check Digit** | Runs the card number checksum and shows a tick or a cross |
+| **Real Date** | Red for dates that don't exist, amber for dates the US and Europe read differently |
+| **Leftover Sans** | Flags `{first_name}`, `[Event]`, `undefined` and `TBD` |
+| **Fine Print** | Highlights clauses like "automatically renew" |
+| **Allergen Sans** | Marks common allergens in an ingredients list |
+| **Tail Mono** | Colours log levels and explains HTTP status codes |
+| **Cron Mono** | Labels each cron field and turns impossible values red |
+| **Chmod Mono** | Shows `644` as `rw-r--r--` |
+| **Fifty Mono** | Commit titles turn amber past 50 characters and red past 72 |
+| **Readback Mono** | Names the characters people mix up, like O and 0 |
+
+![Check Digit](images/CheckDigit.png)
+
+![Cron Mono](images/CronMono.png)
+
+## Use one
+
+Download a file from [`fonts/`](fonts). Use the TTF for apps and the WOFF2 for websites.
+
+```css
+@font-face {
+  font-family: "Inbox Sans";
+  src: url("InboxSans.woff2") format("woff2");
+}
+
+textarea {
+  font-family: "Inbox Sans", sans-serif;
+}
+```
+
+In a code editor or terminal, turn on ligatures or contextual alternates if the colours don't show up. I've only tested these in Chromium so far.
+
+## How it works
+
+Fonts can swap one letter shape for another depending on the letters around it. That's how "fi" becomes a single shape in some fonts. A font can also hold coloured shapes. Put those together and you get "if these letters appear in this order, show the red ones".
+
+- **Word and pattern rules** cover most of the fonts here.
+- **Counting** needs a font to remember things. Check Digit has hidden copies of every digit, one for each position and running total, so the letter it picks is also its memory.
+- **The trained models** use the same trick. Each letter gets a learned weight based on it and the two letters before it. The font adds the weights up as you type and colours the text if the total is high enough.
+
+The models are logistic regression, not neural networks. The weights are rounded to a few levels so they fit in the font.
+
+## Limits
+
+- They miss things. Don't rely on Phish Sense, Inbox Sans or Allergen Sans to keep you safe.
+- They only change how text looks. Copying gives you exactly what you typed.
+- A line break cuts off the context, so text that wraps can be judged in pieces.
+- A green tick in Check Digit means there's no typo. It doesn't mean the card is real.
+- The word lists are in English.
+
+## Build it yourself
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python rules.py          # the rule-based fonts
+./fetch_data.sh          # training data for the two models
+python learned.py        # trains the models and prints the accuracy
+python bundles.py        # Inbox Sans, Shell Mono and Contract Sans
+python site.py           # the demo page
+npm install && npx playwright install chromium && npm test
+```
+
+The phishing and top site lists change all the time, so a new build will give slightly different numbers.
+
+| File | What's in it |
+|---|---|
+| `kit.py` | Drawing shapes, colours and saving fonts |
+| `phish.py`, `rules.py` | The rule-based fonts |
+| `learned.py` | Training, and turning a model into a font |
+| `bundles.py` | The combined fonts. Start here to make your own mix |
+| `tests/check.mjs` | Types 222 samples into a browser and checks the colours |
+
+## Credits
+
+The idea comes from [Geist Mono Highlight](https://geist-mono-highlight.vercel.app) by Shu Ding. [Slop Sans](https://x.com/michael_chomsky/status/2135554079753711864) showed that a trained model can fit in a font. [uh-oh-mono](https://github.com/megadjou/uh-oh-mono) already does dangerous commands as its own font.
+
+The letters are from [Geist and Geist Mono](https://github.com/vercel/geist-font).
+
+Training data:
+
+- [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), MIT
+- [Tranco](https://tranco-list.eu) top sites. One of its sources, Cloudflare Radar, is CC BY-NC 4.0
+- UNFAIR-ToS from [LexGLUE](https://huggingface.co/datasets/coastalcph/lex_glue), CC BY 4.0
+
+None of that data is in this repo. If you want to use Phish Sense or Inbox Sans commercially, look at the Tranco terms first.
+
+## License
+
+The fonts are under the [SIL Open Font License 1.1](fonts/OFL.txt), same as Geist. The code is [MIT](LICENSE).

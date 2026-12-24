@@ -1,0 +1,7 @@
+fonttools
+brotli
+numpy
+scipy
+scikit-learn
+pyarrow
+uharfbuzz

@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fonts that catch mistakes</title>
+<style>@font-face{font-family:"Inbox Sans";src:url(fonts/InboxSans.woff2) format("woff2")}
+@font-face{font-family:"Shell Mono";src:url(fonts/ShellMono.woff2) format("woff2")}
+@font-face{font-family:"Contract Sans";src:url(fonts/ContractSans.woff2) format("woff2")}
+@font-face{font-family:"Phish Sense";src:url(fonts/PhishSense.woff2) format("woff2")}
+@font-face{font-family:"Small Print";src:url(fonts/SmallPrint.woff2) format("woff2")}
+@font-face{font-family:"Phish Sans";src:url(fonts/PhishSans.woff2) format("woff2")}
+@font-face{font-family:"Check Digit";src:url(fonts/CheckDigit.woff2) format("woff2")}
+@font-face{font-family:"Real Date";src:url(fonts/RealDate.woff2) format("woff2")}
+@font-face{font-family:"Leftover Sans";src:url(fonts/LeftoverSans.woff2) format("woff2")}
+@font-face{font-family:"Fine Print";src:url(fonts/FinePrint.woff2) format("woff2")}
+@font-face{font-family:"Allergen Sans";src:url(fonts/AllergenSans.woff2) format("woff2")}
+@font-face{font-family:"Tail Mono";src:url(fonts/TailMono.woff2) format("woff2")}
+@font-face{font-family:"Cron Mono";src:url(fonts/CronMono.woff2) format("woff2")}
+@font-face{font-family:"Chmod Mono";src:url(fonts/ChmodMono.woff2) format("woff2")}
+@font-face{font-family:"Fifty Mono";src:url(fonts/FiftyMono.woff2) format("woff2")}
+@font-face{font-family:"Readback Mono";src:url(fonts/ReadbackMono.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 system-ui,sans-serif;background:#fff;color:#17171A;-webkit-font-smoothing:antialiased}
+.top{padding:64px clamp(20px,5vw,72px) 48px}h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:600;text-wrap:balance;max-width:18ch}.top p{margin-top:16px;max-width:58ch;opacity:.75}
+section{background:var(--bg);color:var(--fg);padding:36px clamp(20px,5vw,72px) 56px;overflow:hidden}
+header{display:flex;gap:4px 20px;align-items:baseline;flex-wrap:wrap;margin-bottom:28px}h2{font-size:18px;font-weight:600}header p{flex:1;min-width:240px;opacity:.8}
+a{color:inherit;text-underline-offset:3px;padding:10px 0}
+.type{font-size:clamp(calc(var(--size)*.5px),calc(var(--size)*.085vw),calc(var(--size)*1px));white-space:pre-wrap;overflow-wrap:anywhere;outline:none;border-radius:8px;caret-color:var(--fg);min-height:1.4em}
+.type:focus-visible{box-shadow:0 0 0 10px var(--bg),0 0 0 12px color-mix(in srgb,var(--fg) 45%,transparent)}
+</style>
+<div class="top"><h1>Fonts that catch mistakes</h1><p>Click any sample and change it. There is no script on this page: the fonts do all the work. They only change how text looks, and none of them is perfect, so treat them as a second pair of eyes, not a guarantee. <a href="https://github.com/kbdevs/font-exploration">Code on GitHub</a></p></div>
+<section id="InboxSans" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Inbox Sans</h2><p>For email. Scam links, blanks you forgot to fill and dates that do not work.</p><a download href="fonts/InboxSans.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Inbox Sans" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Inbox Sans';--size:40;line-height:normal">Hi {first_name}, your parcel is held until 31/04/2026.
+Track it at usps-redelivery-help.top or paypaI.com
+Questions? Visit help.nytimes.com</div></section>
+<section id="ShellMono" style="--bg:#16181D;--fg:#E6E8EE"><header><h2>Shell Mono</h2><p>For the terminal. Dangerous commands, permissions, cron lines and logs.</p><a download href="fonts/ShellMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Shell Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Shell Mono';--size:42;line-height:normal">rm -rf ./build &amp;&amp; chmod 777 public
+30 25 * * 1-5
+12:05 ERROR POST /pay 502</div></section>
+<section id="ContractSans" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Contract Sans</h2><p>For agreements. Risky clauses, unfilled blanks and impossible dates.</p><a download href="fonts/ContractSans.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Contract Sans" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Contract Sans';--size:40;line-height:normal">This agreement with [Company] will automatically renew
+on 2026-02-29 and is non-refundable.</div></section>
+<section id="PhishSense" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Phish Sense</h2><p>A small trained model inside a font. It judges web addresses it has never seen.</p><a download href="fonts/PhishSense.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Phish Sense" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Phish Sense';--size:54;line-height:normal">usps-redelivery-help.top
+netflix-billing-update.info
+mail.google.com   nytimes.com</div></section>
+<section id="SmallPrint" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Small Print</h2><p>A small trained model that spots one-sided contract terms, one line at a time.</p><a download href="fonts/SmallPrint.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Small Print" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Small Print';--size:38;line-height:normal">We may terminate your account at any time without notice.
+We can change these terms whenever we like.
+You can contact us by email.</div></section>
+<section id="PhishSans" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Phish Sans</h2><p>Turns the fake letters in a lookalike web address red.</p><a download href="fonts/PhishSans.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Phish Sans" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Phish Sans';--size:58;line-height:1.35">paypaI.com   rnicrosoft.com
+аpple.com   paypal.com</div></section>
+<section id="CheckDigit" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Check Digit</h2><p>Catches a mistyped card number as you finish it.</p><a download href="fonts/CheckDigit.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Check Digit" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Check Digit';--size:56;line-height:normal">4242 4242 4242 4242
+4242 4242 4242 4224</div></section>
+<section id="RealDate" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Real Date</h2><p>Red dates do not exist. Amber dates mean different days in the US and Europe.</p><a download href="fonts/RealDate.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Real Date" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Real Date';--size:48;line-height:normal">Due 31/04/2026 or 2026-02-29
+Call 03/04/2026, ship 25/12/2026</div></section>
+<section id="LeftoverSans" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Leftover Sans</h2><p>Flags template text you forgot to fill in before you hit send.</p><a download href="fonts/LeftoverSans.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Leftover Sans" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Leftover Sans';--size:42;line-height:normal">Hi {first_name}, great to meet you at [Event].
+Your order undefined ships TBD.</div></section>
+<section id="FinePrint" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Fine Print</h2><p>Highlights the contract clauses worth reading twice.</p><a download href="fonts/FinePrint.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Fine Print" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Fine Print';--size:38;line-height:normal">This plan will automatically renew and is non-refundable.
+We may terminate it at our sole discretion.</div></section>
+<section id="AllergenSans" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Allergen Sans</h2><p>Marks common allergens in an ingredients list. Always read the label too.</p><a download href="fonts/AllergenSans.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Allergen Sans" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Allergen Sans';--size:38;line-height:normal">Sugar, wheat flour, cocoa butter, whey powder, soy lecithin, hazelnuts, coconut milk, salt</div></section>
+<section id="TailMono" style="--bg:#16181D;--fg:#E6E8EE"><header><h2>Tail Mono</h2><p>Colours log levels and explains HTTP status codes.</p><a download href="fonts/TailMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Tail Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Tail Mono';--size:40;line-height:normal">12:04 INFO  GET /home 200
+12:04 WARN  GET /api 429
+12:05 ERROR POST /pay 502</div></section>
+<section id="CronMono" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Cron Mono</h2><p>Labels each cron field and turns impossible values red.</p><a download href="fonts/CronMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Cron Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Cron Mono';--size:64;line-height:normal">30 9 * * 1-5
+0 25 * * *</div></section>
+<section id="ChmodMono" style="--bg:#F4F5F7;--fg:#17171A"><header><h2>Chmod Mono</h2><p>Spells out permission numbers. Red means anyone can write.</p><a download href="fonts/ChmodMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Chmod Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Chmod Mono';--size:52;line-height:normal">chmod 644 notes.txt
+chmod -R 777 public</div></section>
+<section id="FiftyMono" style="--bg:#16181D;--fg:#E6E8EE"><header><h2>Fifty Mono</h2><p>Commit titles turn amber past 50 characters and red past 72.</p><a download href="fonts/FiftyMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Fifty Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Fifty Mono';--size:23;line-height:normal">Fix login redirect
+Fix the login redirect that sent people back to the home page after signing in</div></section>
+<section id="ReadbackMono" style="--bg:#FFFFFF;--fg:#17171A"><header><h2>Readback Mono</h2><p>Names the characters people mix up, for codes and passwords.</p><a download href="fonts/ReadbackMono.ttf">Download</a></header>
+<div class="type" role="textbox" aria-multiline="true" aria-label="Type in Readback Mono" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'Readback Mono';--size:84;line-height:normal">O0l1-IS5B8</div></section></html>
