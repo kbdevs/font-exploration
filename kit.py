@@ -126,6 +126,8 @@ class Font:
         if self.layers:
             f['COLR'] = buildCOLR(self.layers, version=0, glyphMap=f.getReverseGlyphMap())
             f['CPAL'] = buildCPAL([[tuple(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)) + (1,) for c in self.palette]])
+        marks = getattr(self, 'markers', None)
+        was = dict(f['GDEF'].table.GlyphClassDef.classDefs) if marks else {}
         if features:
             # While you type, browsers keep letters they already drew if nothing seems to link them to the new ones.
             # This rule changes nothing but links every letter to the one before it, so the whole line is checked again.
@@ -135,12 +137,15 @@ class Font:
             tags = [l.split()[1] for l in features.splitlines() if l.startswith('lookup ') and '#sub' not in l]
             use = ''.join(f'feature {t} {{ {" ".join(f"lookup {x};" for x in tags)} }} {t};\n' for t in ('rclt', 'calt'))
             features = re.sub(r'(?m)^(lookup \w+) \{', r'\1 useExtension {', features)  # room for large tables
-            addOpenTypeFeaturesFromString(f, head + features.replace('#sub', '') + use + pos, tables=['GSUB'] + (['GPOS'] if pos else []))
-        if getattr(self, 'markers', None):  # tell the text engine which glyphs are invisible markers, and let kerning look past them
-            d = f['GDEF'].table.GlyphClassDef.classDefs; marks = {g for g, c in d.items() if c == 3} | self.markers
-            for g in self.order: d[g] = 3 if g in marks else 1
+            addOpenTypeFeaturesFromString(f, head + features.replace('#sub', '') + use + pos, tables=['GSUB'] + (['GPOS'] if pos else []) + (['GDEF'] if marks else []))
+        if marks:  # tell the text engine which glyphs are invisible markers, and let kerning look past them
+            from fontTools.ttLib.tables import otTables as ot
+            g = f['GDEF'].table; g.GlyphClassDef = getattr(g, 'GlyphClassDef', None) or ot.GlyphClassDef()
+            old = {n for n, c in was.items() if c == 3}
+            g.GlyphClassDef.classDefs = {n: 3 if n in marks or n in old else 1 for n in self.order}
             if 'GPOS' in f:
-                for l in f['GPOS'].table.LookupList.Lookup: l.LookupFlag |= 8
+                for l in f['GPOS'].table.LookupList.Lookup:
+                    if (l.SubTable[0].ExtensionLookupType if l.LookupType == 9 else l.LookupType) < 4: l.LookupFlag |= 8
         ps = self.family.replace(' ', '')
         n = f['name']; n.names = [r for r in n.names if r.nameID in (0, 13, 14)]
         for i, s in {1: self.family, 2: 'Regular', 3: ps + '-1.0', 4: self.family, 5: 'Version 1.000', 6: ps + '-Regular'}.items():

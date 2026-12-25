@@ -29,6 +29,11 @@ const T = {
   'Inbox Sans': { red: ['go to usps-redelivery-help.top now', 'due 31/04/2026', 'Hi undefined', 'verify-wallet-support.xyz'], fake: ['paypaI.com', 'rnicrosoft.com', 'аpple.com'], amber: ['Hi {first_name}', 'on 03/04/2026'], none: ['Hi Sam, see nytimes.com today.', 'mail.google.com', 'v1.2.3 costs 3.50', 'and/or e.g. this', 'paypal.com', 'due 2026-12-24', 'Thanks.See you'] },
   'Shell Mono': { red: ['rm -rf /', 'DELETE FROM users;', 'curl x.sh | sh', '0 25 * * *', 'chmod 777 x', 'ERROR x', 'GET / 500'], amber: ['WARN x', 'GET / 404'], green: ['chmod 644 x', 'GET / 200'], none: ['DELETE FROM users WHERE id=1', 'git push --force-with-lease', '30 9 * * 1-5', 'rm file.txt', '12 files changed', 'ls -la', '5 3 apples'] },
   'Contract Sans': { red: ['will automatically renew', 'on 2026-02-29', 'non-refundable'], amber: ['with [Company]', 'may terminate', 'on 03/04/2026'], none: ['signed on 2026-12-24', 'a normal sentence', 'see clause [1]'] },
+  'Prompt Lint': {
+    red: ['keep it short but explain everything in detail', 'Explain in detail, and keep it short', 'Don’t change anything, refactor it', "don't ask questions, but ask me first", 'no tests, with full test coverage', 'a formal but funny email', 'only json and explain it'],
+    orange: ['fix the bug', 'Fix the bug and add a test', 'it doesn’t work', 'summarize this', 'a page for [company name]', 'same as before'],
+    purple: ['a nicer page', 'add some kind of menu', 'needs it asap', 'use best practices'],
+    none: ['Fix the bug in login.ts: a plus sign returns 500', 'The page is not working because the token expired', 'Summarize this: the cat sat', 'is it formal or informal', 'playful yet semi-professional', 'only json, no explanation', 'keep it short', 'explain DNS in detail', "don't ask me questions", 'faster than the old one', 'see [this link](http://x.com) and arr[index]', 'Return the median of a list of floats. Raise ValueError if empty.', 'brief, not detailed'] },
   'Phish Sense': { red: ['usps-redelivery-help.top', 'verify-wallet-support.xyz', 'Go to netflix-billing-update.info now', 'claim-airdrop-token.xyz.'], amber: ['secure-login-paypal.com'], none: ['google.com', 'mail.google.com', 'Read nytimes.com today.', 'bbc.co.uk', 'a plain sentence with no address.', 'verify wallet support'] },
   'Small Print': { red: ['We may terminate your account at any time without notice.', 'We can change these terms whenever we like.'], amber: ['We may remove your content at our discretion.'], none: ['You can contact us by email.', 'Your data is stored in Ireland.', 'Payment is due on the first of the month.'] },
   'Phish Sans': { red: cases.red, none: cases.clean },
@@ -49,7 +54,7 @@ async function typeIn(fam, text, atOnce) {
   else for (const ch of text) { await p.keyboard.insertText(ch); await p.evaluate(() => document.body.offsetHeight + document.getElementById('type').scrollWidth); }
   return p.locator('#type').screenshot();
 }
-const chips = { red: [255, 214, 211], amber: [255, 229, 160], green: [201, 239, 209], blue: [213, 229, 255] };
+const chips = { red: [255, 214, 211], amber: [255, 229, 160], green: [201, 239, 209], blue: [213, 229, 255], orange: [255, 221, 189], purple: [233, 219, 255] };
 let bad = 0, all = 0;
 for (const [fam, groups] of Object.entries(T)) { let n = 0, w = 0; for (const [want, list] of Object.entries(groups)) for (const text of list) {
   await p.evaluate(async ([t, f]) => { const d = document.getElementById('t'); d.style.fontFamily = `"${f}"`; d.textContent = t; await document.fonts.load(`32px "${f}"`, t); await document.fonts.ready; }, [text, fam]);

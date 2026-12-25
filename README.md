@@ -8,17 +8,28 @@ These fonts read what you type and point out problems: scam links, card typos, d
 
 ## Fonts for a job
 
-Each of these combines several checks in one file.
+Each of these does several checks in one file.
 
 | Font | Use it for | What it catches |
 |---|---|---|
 | **Inbox Sans** | Email | Scam links, blanks you forgot to fill, bad dates |
 | **Shell Mono** | Terminal | Dangerous commands, `chmod` numbers, cron lines, log levels, HTTP errors |
 | **Contract Sans** | Agreements | Risky clauses, unfilled blanks, bad dates |
+| **Prompt Lint** | AI prompts | Vague words, missing context, instructions that contradict each other, filler |
 
 ![Shell Mono](images/ShellMono.png)
 
 ![Contract Sans](images/ContractSans.png)
+
+### Prompt Lint
+
+![Prompt Lint marking vague, missing and contradicting parts of prompts](images/PromptLint.png)
+
+Purple is vague, orange is missing context, red is two instructions that contradict each other, and grey is filler you can cut. "The bug" stops being orange once you say more about it on the same line.
+
+It uses word lists and rules, not a trained model. It knows 14 kinds of contradiction, like short against detailed, so it misses any that aren't on the list. I ran it on 6,000 real prompts from [Dolly](https://huggingface.co/datasets/databricks/databricks-dolly-15k) and [OpenAssistant](https://huggingface.co/datasets/OpenAssistant/oasst1) to look for false alarms: none went red and under 1% went orange. I tuned the rules on those same prompts, and that doesn't measure how many bad prompts it catches.
+
+[Blake Anderson](https://x.com/blakeandersonw) suggested it and picked the first three colours.
 
 ## Fonts with a trained model inside
 
@@ -99,6 +110,7 @@ Fonts can swap one letter shape for another depending on the letters around it. 
 
 - **Word and pattern rules** cover most of the fonts here.
 - **Counting** needs a font to remember things. Check Digit has hidden copies of every digit, one for each position and running total, so the letter it picks is also its memory.
+- **Matching words far apart** uses invisible markers. Prompt Lint drops one at each phrase it knows, then a later rule skips everything except the markers, so "short" and "in detail" look like neighbours.
 - **The trained models** use the same trick. Each letter gets a learned weight based on it and the two letters before it. The font adds the weights up as you type and colours the text if the total is high enough.
 
 The models are logistic regression, not neural networks. The weights are rounded to a few levels so they fit in the font.
@@ -120,6 +132,7 @@ python rules.py          # the rule-based fonts
 ./fetch_data.sh          # data for training Small Print and testing Phish Sense
 python learned.py        # builds the two model fonts and prints the accuracy
 python bundles.py        # Inbox Sans, Shell Mono and Contract Sans
+python prompt.py         # Prompt Lint
 python site.py           # the demo page
 npm install && npx playwright install chromium && npm test
 ```
@@ -133,7 +146,8 @@ The Phish Sense weights are in `models/`. The code that trained the big network 
 | `learned.py` | Training, and turning a model into a font |
 | `models/` | Trained weights for Phish Sense |
 | `bundles.py` | The combined fonts. Start here to make your own mix |
-| `tests/check.mjs` | Types 222 samples into a browser and checks the colours |
+| `prompt.py` | Prompt Lint |
+| `tests/check.mjs` | Types 252 samples into a browser and checks the colours |
 
 ## Credits
 
