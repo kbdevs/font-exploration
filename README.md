@@ -32,13 +32,17 @@ I ran the finished fonts on examples they weren't trained on:
 
 | | Phish Sense | Small Print |
 |---|---|---|
-| Trained on | 175,152 domains | 5,531 contract sentences |
-| Bad ones flagged | 62.4% | 74.4% |
-| Good ones flagged by mistake | 3.5% | 4.9% |
-| Bad ones marked red | 43.7% | 51.7% |
-| Good ones marked red by mistake | 0.5% | 2.0% |
+| Bad ones flagged | 44.8% | 74.4% |
+| Good ones flagged by mistake | 4.4% | 4.9% |
+| Bad ones marked red | 19.3% | 51.7% |
+| Good ones marked red by mistake | 0.7% | 2.0% |
+| Tested on | 22,742 addresses | 1,607 sentences |
 
-Phish Sense was tested on 4,000 addresses and Small Print on 1,607 sentences. Inbox Sans uses the Phish Sense model but only shows its red warnings.
+Phish Sense misses more than half of scam addresses. The first version caught 62%, but it also flagged 1 in 5 normal addresses like `api.something.com`. I only noticed when I tested it on real hostnames instead of a list of popular sites, so I retrained it to stop crying wolf.
+
+Phish Sense learned from a bigger model. I trained a neural network with 1.7 million weights on 2.1 million domains, had it score 4.2 million, and trained the small model in the font to copy those scores. The big one catches 59.9% at 3.5% false alarms, but it's far too large for a font. Small Print learned straight from 5,531 labelled contract sentences.
+
+Inbox Sans uses a slightly smaller copy and only shows the red warnings. It catches 17.5% of scam addresses and flags 0.7% of normal ones.
 
 ## Fonts that check one thing
 
@@ -101,20 +105,21 @@ The models are logistic regression, not neural networks. The weights are rounded
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 python rules.py          # the rule-based fonts
-./fetch_data.sh          # training data for the two models
-python learned.py        # trains the models and prints the accuracy
+./fetch_data.sh          # data for training Small Print and testing Phish Sense
+python learned.py        # builds the two model fonts and prints the accuracy
 python bundles.py        # Inbox Sans, Shell Mono and Contract Sans
 python site.py           # the demo page
 npm install && npx playwright install chromium && npm test
 ```
 
-The phishing and top site lists change all the time, so a new build will give slightly different numbers.
+The Phish Sense weights are in `models/`. The code that trained the big network isn't in the repo yet. The domain lists change all the time, so your accuracy numbers will be slightly different.
 
 | File | What's in it |
 |---|---|
 | `kit.py` | Drawing shapes, colours and saving fonts |
 | `phish.py`, `rules.py` | The rule-based fonts |
 | `learned.py` | Training, and turning a model into a font |
+| `models/` | Trained weights for Phish Sense |
 | `bundles.py` | The combined fonts. Start here to make your own mix |
 | `tests/check.mjs` | Types 222 samples into a browser and checks the colours |
 
@@ -127,10 +132,11 @@ The letters are from [Geist and Geist Mono](https://github.com/vercel/geist-font
 Training data:
 
 - [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database), MIT
-- [Tranco](https://tranco-list.eu) top sites. One of its sources, Cloudflare Radar, is CC BY-NC 4.0
+- [HaGeZi threat feeds](https://github.com/hagezi/dns-blocklists), GPL-3.0
+- Normal sites from [Tranco](https://tranco-list.eu), [Chrome UX Report](https://github.com/zakird/crux-top-lists), Cisco Umbrella and [Common Crawl](https://commoncrawl.org/web-graphs). One of Tranco's sources, Cloudflare Radar, is CC BY-NC 4.0
 - UNFAIR-ToS from [LexGLUE](https://huggingface.co/datasets/coastalcph/lex_glue), CC BY 4.0
 
-None of that data is in this repo. If you want to use Phish Sense or Inbox Sans commercially, look at the Tranco terms first.
+None of that data is in this repo. If you want to use Phish Sense or Inbox Sans commercially, check the terms of these lists first.
 
 ## License
 

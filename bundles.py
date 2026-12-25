@@ -5,8 +5,8 @@ from rules import Marker, chmod, cron, danger, fineprint, leftover, phish, reald
 
 
 def sense(F):
-    from learned import JOBS, Model, compile_font
-    load, K, S, C, fpr, _ = JOBS['domain']; compile_font(Model('domain', load, K, S, C, fpr), '', F)
+    from learned import compile_font, saved
+    compile_font(saved('models/phish-small.npz'), '', F)  # coarser weights, so everything fits in one font
 
 
 # family: (monospace, colours, checks in the order they get first say)

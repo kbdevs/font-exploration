@@ -136,6 +136,11 @@ class Font:
             use = ''.join(f'feature {t} {{ {" ".join(f"lookup {x};" for x in tags)} }} {t};\n' for t in ('rclt', 'calt'))
             features = re.sub(r'(?m)^(lookup \w+) \{', r'\1 useExtension {', features)  # room for large tables
             addOpenTypeFeaturesFromString(f, head + features.replace('#sub', '') + use + pos, tables=['GSUB'] + (['GPOS'] if pos else []))
+        if getattr(self, 'markers', None):  # tell the text engine which glyphs are invisible markers, and let kerning look past them
+            d = f['GDEF'].table.GlyphClassDef.classDefs; marks = {g for g, c in d.items() if c == 3} | self.markers
+            for g in self.order: d[g] = 3 if g in marks else 1
+            if 'GPOS' in f:
+                for l in f['GPOS'].table.LookupList.Lookup: l.LookupFlag |= 8
         ps = self.family.replace(' ', '')
         n = f['name']; n.names = [r for r in n.names if r.nameID in (0, 13, 14)]
         for i, s in {1: self.family, 2: 'Regular', 3: ps + '-1.0', 4: self.family, 5: 'Version 1.000', 6: ps + '-Regular'}.items():

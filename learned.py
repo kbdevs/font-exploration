@@ -80,6 +80,12 @@ class Model:
         return np.array(out)
 
 
+def saved(path='models/phish.npz'):
+    """Weights for Phish Sense: the same small model, taught by a much larger network (see README)."""
+    z = np.load(path); m = Model.__new__(Model); m.kind, m.chars = 'domain', LOW + '0-.'; m.V = len(m.chars); m.ix = {c: i for i, c in enumerate(m.chars)}
+    m.K, m.S, m.start, m.W, m.cut = int(z['K']), int(z['S']), int(z['start']), z['W'].astype(int), z['cut'].tolist(); return m
+
+
 def compile_font(m, family, F=None):
     F, alone = F or Font(family), F is None; K, S, V = m.K, m.S, m.V
     shown = [chr(c) for c in range(32, 127)] if m.kind != 'domain' else list(UP + LOW + DIG + '-.')
@@ -152,6 +158,8 @@ PROBE = {'domain': ['google.com', 'mail.google.com', 'docs.github.com', 'nytimes
          'clause': ['We may terminate your account at any time without notice.', 'You waive your right to a jury trial.', 'We can change these terms whenever we like.', 'We are not liable for any damages you suffer.', 'You can contact us by email.', 'Your data is stored in Ireland.', 'Click the button to create an account.', 'We may remove your content at our discretion.', 'Disputes will be decided by the courts of California.', 'Payment is due on the first of the month.']}
 if __name__ == '__main__':
     for j in sys.argv[1:] or JOBS:
-        load, K, S, C, fpr, fam = JOBS[j]; m = Model(j, load, K, S, C, fpr)
+        load, K, S, C, fpr, fam = JOBS[j]
+        if j == 'domain': m = saved(); m.test = load()[2]; m.ye = np.array([y for _, y in m.test]); m.se = m.scores([x for x, _ in m.test])
+        else: m = Model(j, load, K, S, C, fpr)
         for x, s in zip(PROBE[j], m.scores(PROBE[j])): print('   ', 'RED  ' if s >= m.cut[1] else 'AMBER' if s >= m.cut[0] else '  -  ', s, x)
         compile_font(m, fam); check(m, fam)
