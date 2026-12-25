@@ -29,6 +29,9 @@ for fam, what, text, size, bg, fg in F:
     body.append(f"""<section id="{ps}" style="--bg:{bg};--fg:{fg}"><header><h2>{fam}</h2><p>{html.escape(what)}</p><a download href="fonts/{ps}.ttf">Download</a></header>
 <div class="type" role="textbox" aria-multiline="true" aria-label="Type in {fam}" contenteditable="plaintext-only" spellcheck="false" autocapitalize="off" autocorrect="off" style="font-family:'{fam}';--size:{size};line-height:{lh}">{html.escape(text)}</div></section>""")
 PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fonts that catch mistakes</title>
+<meta name="description" content="Fonts that spot scam links, card typos and dates that do not exist as you type. No JavaScript."><link rel="canonical" href="https://kbdevs.github.io/font-exploration/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://kbdevs.github.io/font-exploration/"><meta property="og:title" content="Fonts that catch mistakes"><meta property="og:description" content="Fonts that spot scam links, card typos and dates that do not exist as you type. No JavaScript."><meta property="og:image" content="https://kbdevs.github.io/font-exploration/images/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An email with a blank name, an impossible date and scam links highlighted by the font">
+<meta name="twitter:card" content="summary_large_image">
 <style>%CSS%
 *{box-sizing:border-box;margin:0}body{font:16px/1.5 system-ui,sans-serif;background:#fff;color:#17171A;-webkit-font-smoothing:antialiased}
 .top{padding:64px clamp(20px,5vw,72px) 48px}h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.03em;font-weight:600;text-wrap:balance;max-width:18ch}.top p{margin-top:16px;max-width:58ch;opacity:.75}

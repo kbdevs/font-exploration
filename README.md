@@ -81,6 +81,18 @@ textarea {
 
 In a code editor or terminal, turn on ligatures or contextual alternates if the colours don't show up. I've only tested these in Chromium so far.
 
+## Make your own
+
+Paste this to your coding agent and change the first line:
+
+```text
+Make me a font that highlights [the mistake you keep making].
+Clone https://github.com/kbdevs/font-exploration and read README.md, kit.py and rules.py.
+Add a font to rules.py using Marker: mark() for patterns, each() for a list of phrases.
+Add its sample to site.py, and add cases to tests/check.mjs for text it should flag and text it should leave alone.
+Build it, run npm test, and show me a screenshot.
+```
+
 ## How it works
 
 Fonts can swap one letter shape for another depending on the letters around it. That's how "fi" becomes a single shape in some fonts. A font can also hold coloured shapes. Put those together and you get "if these letters appear in this order, show the red ones".
